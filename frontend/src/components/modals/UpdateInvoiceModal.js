@@ -48,9 +48,9 @@ const UpdateInvoiceModal = ({ invoice, clientName }) => {
       method: "PUT",
       body: JSON.stringify(updateInvoiceForm),
       headers: {
-        Authorization: `Bearer ${user.token}`,
         "Content-Type": "application/json",
       },
+      credentials: "include",
     });
 
     const json = await response.json();

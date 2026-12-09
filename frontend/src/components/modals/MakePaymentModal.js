@@ -47,9 +47,9 @@ const MakePaymentModal = ({ statement, clientName }) => {
       method: "POST",
       body: JSON.stringify(makePaymentForm),
       headers: {
-        Authorization: `Bearer ${user.token}`,
         "Content-Type": "application/json",
       },
+      credentials: "include",
     });
 
     const json = await response.json();

@@ -2,16 +2,23 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/userModel");
 
 const requireAuth = (roles) => async (req, res, next) => {
-  const { authorization } = req.headers;
+  let token = req.cookies?.token;
 
-  if (!authorization) {
+  if (!token) {
+    const { authorization } = req.headers;
+    if (authorization && authorization.startsWith("Bearer ")) {
+      token = authorization.split(" ")[1];
+    }
+  }
+
+  if (!token) {
     return res.status(401).json({ error: "Authorization is Required" });
   }
 
-  const token = authorization.split(" ")[1];
-
   try {
-    const { _id } = jwt.verify(token, process.env.JWTSECRET);
+    const { _id } = jwt.verify(token, process.env.JWTSECRET, {
+      algorithms: ["HS256"],
+    });
 
     req.user = await User.findOne({ _id }).select("_id role");
     if (!req.user) {

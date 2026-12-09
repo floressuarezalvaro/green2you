@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const bcrypt = require("bcrypt");
 const validator = require("validator");
 
@@ -5,6 +6,9 @@ jest.mock("bcrypt");
 jest.mock("validator");
 
 const User = require("../../models/userModel");
+
+const sha256 = (value) =>
+  crypto.createHash("sha256").update(value).digest("hex");
 
 describe("User Model", () => {
   describe("signup", () => {
@@ -135,11 +139,23 @@ describe("User Model", () => {
 
       await expect(
         User.login("nonexistent@test.com", "password123")
-      ).rejects.toThrow("Invalid login credential");
+      ).rejects.toThrow("Invalid login credentials");
 
       expect(User.findOne).toHaveBeenCalledWith({
         email: "nonexistent@test.com",
       });
+      // Unknown emails still pay for a hash comparison, so timing matches a wrong password
+      expect(bcrypt.compare).toHaveBeenCalledTimes(1);
+    });
+
+    test("Rejects non-string credentials before querying", async () => {
+      const findOne = jest.spyOn(User, "findOne");
+
+      await expect(User.login({ _ne: null }, { _ne: null })).rejects.toThrow(
+        "Email or Password is missing"
+      );
+
+      expect(findOne).not.toHaveBeenCalled();
     });
 
     test("Throws error when password is incorrect", async () => {
@@ -189,7 +205,7 @@ describe("User Model", () => {
         );
 
         expect(User.findOne).toHaveBeenCalledWith({
-          resetPasswordToken: "validToken",
+          resetPasswordToken: sha256("validToken"),
           resetPasswordExpires: { $gt: expect.any(Number) },
         });
         expect(validator.isStrongPassword).toHaveBeenCalledWith(
@@ -311,7 +327,7 @@ describe("User Model", () => {
             "WrongOldPass!",
             "NewStrongPass123!"
           )
-        ).rejects.toThrow("Old password is incorrect");
+        ).rejects.toThrow("Invalid login credentials");
       });
 
       test("Throws error when new password is not strong enough", async () => {
@@ -341,16 +357,15 @@ describe("User Model", () => {
       };
 
       jest.spyOn(User, "findOne").mockResolvedValue(mockUser);
-      jest.spyOn(Math, "random").mockReturnValue(0.123456789);
 
       const token = await User.forgotPassword("user@test.com");
 
       expect(User.findOne).toHaveBeenCalledWith({ email: "user@test.com" });
-      expect(mockUser.resetPasswordToken).toBeDefined();
+      expect(token).toMatch(/^[0-9a-f]{64}$/);
+      // Only the hash is stored; the raw token goes in the emailed link
+      expect(mockUser.resetPasswordToken).toBe(sha256(token));
       expect(mockUser.resetPasswordExpires).toBeDefined();
       expect(mockUser.save).toHaveBeenCalled();
-      expect(token).toBeDefined();
-      expect(typeof token).toBe("string");
     });
 
     test("Throws error when email is missing", async () => {
@@ -359,12 +374,12 @@ describe("User Model", () => {
       );
     });
 
-    test("Throws error when user with email does not exist", async () => {
+    test("Returns null when user with email does not exist", async () => {
       jest.spyOn(User, "findOne").mockResolvedValue(null);
 
-      await expect(User.forgotPassword("nonexistent@test.com")).rejects.toThrow(
-        "Invalid Email"
-      );
+      await expect(
+        User.forgotPassword("nonexistent@test.com")
+      ).resolves.toBeNull();
 
       expect(User.findOne).toHaveBeenCalledWith({
         email: "nonexistent@test.com",
@@ -448,6 +463,26 @@ describe("User Model", () => {
       ).rejects.toThrow("Email exists");
 
       expect(User.findOne).toHaveBeenCalledWith({ email: "existing@test.com" });
+    });
+  });
+
+  describe("toJSON", () => {
+    test("Omits password and reset token fields", () => {
+      const user = new User({
+        email: "user@test.com",
+        password: "hashedPassword123",
+        role: "admin",
+        resetPasswordToken: "hashedToken",
+        resetPasswordExpires: new Date(),
+      });
+
+      const json = user.toJSON();
+
+      expect(json.email).toBe("user@test.com");
+      expect(json.role).toBe("admin");
+      expect(json).not.toHaveProperty("password");
+      expect(json).not.toHaveProperty("resetPasswordToken");
+      expect(json).not.toHaveProperty("resetPasswordExpires");
     });
   });
 });

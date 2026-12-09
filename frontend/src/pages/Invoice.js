@@ -33,9 +33,7 @@ const Invoice = () => {
       try {
         const response = await fetch(`/api/invoices?${query.toString()}`, {
           method: "GET",
-          headers: {
-            Authorization: `Bearer ${user.token}`,
-          },
+          credentials: "include",
         });
 
         if (!response.ok) {

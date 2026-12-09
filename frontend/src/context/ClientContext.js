@@ -37,12 +37,10 @@ export const ClientsContextProvider = ({ children }) => {
     clients: [],
   });
   useEffect(() => {
-    if (user && user.token && user.role === "admin") {
+    if (user && user.role === "admin") {
       const fetchClients = async () => {
         const response = await fetch("/api/clients", {
-          headers: {
-            Authorization: `Bearer ${user.token}`,
-          },
+          credentials: "include",
         });
         const data = await response.json();
 

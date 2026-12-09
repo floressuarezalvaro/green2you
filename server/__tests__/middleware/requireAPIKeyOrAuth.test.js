@@ -32,6 +32,27 @@ describe("requireAPIKeyOrAuth Middleware", () => {
     next = jest.fn();
   });
 
+  test("Falls back to user auth when the API key is wrong", () => {
+    req.headers["x-api-key"] = "wrong-key";
+
+    requireAPIKeyOrAuth(req, res, next);
+
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(401);
+  });
+
+  test("Never accepts a key when API_KEY is not configured", () => {
+    const configured = process.env.API_KEY;
+    delete process.env.API_KEY;
+    req.headers["x-api-key"] = "anything";
+
+    requireAPIKeyOrAuth(req, res, next);
+
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(401);
+    process.env.API_KEY = configured;
+  });
+
   test("Successfully authenticates with valid API key", () => {
     req.headers["x-api-key"] = validAPIKey;
 
@@ -69,7 +90,9 @@ describe("requireAPIKeyOrAuth Middleware", () => {
     requireAPIKeyOrAuth(req, res, next);
     await waitForAsync();
 
-    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+      algorithms: ["HS256"],
+    });
     expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
     expect(mockSelect).toHaveBeenCalledWith("_id role");
     expect(req.user).toEqual(mockUser);
@@ -93,7 +116,9 @@ describe("requireAPIKeyOrAuth Middleware", () => {
     requireAPIKeyOrAuth(req, res, next);
     await waitForAsync();
 
-    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+      algorithms: ["HS256"],
+    });
     expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
     expect(mockSelect).toHaveBeenCalledWith("_id role");
     expect(req.user).toEqual(mockUser);
@@ -117,7 +142,9 @@ describe("requireAPIKeyOrAuth Middleware", () => {
     requireAPIKeyOrAuth(req, res, next);
     await waitForAsync();
 
-    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+      algorithms: ["HS256"],
+    });
     expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
     expect(next).toHaveBeenCalled();
   });
@@ -161,7 +188,9 @@ describe("requireAPIKeyOrAuth Middleware", () => {
     requireAPIKeyOrAuth(req, res, next);
     await waitForAsync();
 
-    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+      algorithms: ["HS256"],
+    });
     expect(User.findOne).not.toHaveBeenCalled();
     expect(next).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(401);
@@ -181,7 +210,9 @@ describe("requireAPIKeyOrAuth Middleware", () => {
     requireAPIKeyOrAuth(req, res, next);
     await waitForAsync();
 
-    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+      algorithms: ["HS256"],
+    });
     expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
     expect(next).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(401);
@@ -204,7 +235,9 @@ describe("requireAPIKeyOrAuth Middleware", () => {
     requireAPIKeyOrAuth(req, res, next);
     await waitForAsync();
 
-    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+      algorithms: ["HS256"],
+    });
     expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
     expect(req.user).toEqual(mockUser);
     expect(next).not.toHaveBeenCalled();
@@ -255,7 +288,9 @@ describe("requireAPIKeyOrAuth Middleware", () => {
     await waitForAsync();
 
     // API key with whitespace doesn't match, so falls back to auth
-    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+      algorithms: ["HS256"],
+    });
     expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
     expect(next).toHaveBeenCalled();
   });
@@ -275,7 +310,9 @@ describe("requireAPIKeyOrAuth Middleware", () => {
     requireAPIKeyOrAuth(req, res, next);
     await waitForAsync();
 
-    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+      algorithms: ["HS256"],
+    });
     expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
     expect(req.user).toEqual(mockUser);
     expect(next).toHaveBeenCalled();
@@ -296,7 +333,9 @@ describe("requireAPIKeyOrAuth Middleware", () => {
     requireAPIKeyOrAuth(req, res, next);
     await waitForAsync();
 
-    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+    expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+      algorithms: ["HS256"],
+    });
     expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
     expect(req.user).toEqual(mockUser);
     expect(next).toHaveBeenCalled();

@@ -23,9 +23,7 @@ const ProfilePayments = ({ client, user }) => {
 
       try {
         const response = await fetch(`/api/payments/client/${client}`, {
-          headers: {
-            Authorization: `Bearer ${user.token}`,
-          },
+          credentials: "include",
         });
 
         if (!response.ok) {

@@ -8,9 +8,9 @@ const PrintStatement = async (user, id, download) => {
     const response = await fetch(`/api/statements/print/${id}`, {
       method: "GET",
       headers: {
-        Authorization: `Bearer ${user.token}`,
         "Content-Type": "application/pdf",
       },
+      credentials: "include",
     });
 
     if (!response.ok) {

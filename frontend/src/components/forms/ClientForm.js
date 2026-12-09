@@ -64,8 +64,8 @@ const ClientForm = () => {
         body: JSON.stringify(client),
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${user.token}`,
         },
+        credentials: "include",
       });
 
       const json = await response.json();

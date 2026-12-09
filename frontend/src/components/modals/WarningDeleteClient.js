@@ -22,9 +22,7 @@ const DeleteClientModal = ({ client }) => {
 
     const response = await fetch("/api/clients/" + client._id, {
       method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${user.token}`,
-      },
+      credentials: "include",
     });
 
     const json = await response.json();

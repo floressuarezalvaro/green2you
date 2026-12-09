@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const validator = require("validator");
@@ -23,10 +24,33 @@ const userSchema = new Schema(
     resetPasswordToken: String,
     resetPasswordExpires: Date,
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    toJSON: {
+      // Never send credential material in API responses
+      transform: (doc, ret) => {
+        delete ret.password;
+        delete ret.resetPasswordToken;
+        delete ret.resetPasswordExpires;
+        return ret;
+      },
+    },
+  }
 );
 
 userSchema.index({ createdAt: -1 });
+
+// One message for unknown email and wrong password, so responses don't reveal which accounts exist
+const INVALID_CREDENTIALS = "Invalid login credentials";
+
+// Compared against when no user matches, so unknown emails take as long as wrong passwords
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync("timing-equalizer", 10);
+
+const RESET_TOKEN_BYTES = 32;
+
+// Reset tokens are stored hashed: a database leak must not yield working reset links
+const hashResetToken = (token) =>
+  crypto.createHash("sha256").update(token).digest("hex");
 
 userSchema.statics.signup = async function (email, password, role) {
   if (!email || !password) {
@@ -53,20 +77,23 @@ userSchema.statics.signup = async function (email, password, role) {
   return user;
 };
 
+// Request bodies can carry objects (e.g. {"$ne": null}); credentials must be plain strings
+const isNonEmptyString = (value) =>
+  typeof value === "string" && value.length > 0;
+
 userSchema.statics.login = async function (email, password) {
-  if (!email || !password) {
+  if (!isNonEmptyString(email) || !isNonEmptyString(password)) {
     throw Error("Email or Password is missing");
   }
 
   const user = await this.findOne({ email });
 
-  if (!user) {
-    throw Error("Invalid login credential");
-  }
-
-  const match = await bcrypt.compare(password, user.password);
-  if (!match) {
-    throw Error("Invalid login credentials");
+  const match = await bcrypt.compare(
+    password,
+    user?.password || DUMMY_PASSWORD_HASH
+  );
+  if (!user || !match) {
+    throw Error(INVALID_CREDENTIALS);
   }
   return user;
 };
@@ -81,23 +108,27 @@ userSchema.statics.resetPassword = async function (
 
   if (token) {
     user = await this.findOne({
-      resetPasswordToken: token,
+      resetPasswordToken: hashResetToken(token),
       resetPasswordExpires: { $gt: Date.now() },
     });
     if (!user) {
       throw Error("Invalid or expired password reset token");
     }
   } else {
-    if (!email || !oldPassword || !newPassword) {
+    if (
+      !isNonEmptyString(email) ||
+      !isNonEmptyString(oldPassword) ||
+      !isNonEmptyString(newPassword)
+    ) {
       throw Error("All fields are required");
     }
     user = await this.findOne({ email });
-    if (!user) {
-      throw Error("Invalid login credential");
-    }
-    const oldMatch = await bcrypt.compare(oldPassword, user.password);
-    if (!oldMatch) {
-      throw Error("Old password is incorrect");
+    const oldMatch = await bcrypt.compare(
+      oldPassword,
+      user?.password || DUMMY_PASSWORD_HASH
+    );
+    if (!user || !oldMatch) {
+      throw Error(INVALID_CREDENTIALS);
     }
   }
 
@@ -117,19 +148,19 @@ userSchema.statics.resetPassword = async function (
 };
 
 userSchema.statics.forgotPassword = async function (email) {
-  if (!email) {
+  if (!isNonEmptyString(email)) {
     throw Error("Email is required");
   }
 
   const user = await this.findOne({ email });
 
   if (!user) {
-    throw Error("Invalid Email");
+    return null;
   }
 
-  const token = Math.random().toString(36).slice(-8);
+  const token = crypto.randomBytes(RESET_TOKEN_BYTES).toString("hex");
 
-  user.resetPasswordToken = token;
+  user.resetPasswordToken = hashResetToken(token);
   user.resetPasswordExpires = Date.now() + 86400000; // 24 hour
   await user.save();
 

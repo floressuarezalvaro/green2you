@@ -20,9 +20,7 @@ const DeleteInvoiceModal = ({ invoice }) => {
 
     const response = await fetch("/api/invoices/" + invoice._id, {
       method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${user.token}`,
-      },
+      credentials: "include",
     });
 
     const json = await response.json();

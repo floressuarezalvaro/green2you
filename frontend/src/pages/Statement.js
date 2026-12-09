@@ -33,9 +33,7 @@ const Statement = () => {
 
       try {
         const response = await fetch("/api/statements", {
-          headers: {
-            Authorization: `Bearer ${user.token}`,
-          },
+          credentials: "include",
         });
 
         if (!response.ok) {
