@@ -52,9 +52,7 @@ describe("Express App", () => {
       expect(response.headers["access-control-allow-origin"]).toBe(
         "http://localhost:3000"
       );
-      expect(response.headers["access-control-allow-credentials"]).toBe(
-        "true"
-      );
+      expect(response.headers["access-control-allow-credentials"]).toBe("true");
     });
 
     test("Should allow only the production domain in production", async () => {
@@ -69,9 +67,7 @@ describe("Express App", () => {
       expect(response.headers["access-control-allow-origin"]).toBe(
         "https://www.green-2-you.com"
       );
-      expect(response.headers["access-control-allow-credentials"]).toBe(
-        "true"
-      );
+      expect(response.headers["access-control-allow-credentials"]).toBe("true");
     });
 
     test("Should set security headers with helmet", async () => {

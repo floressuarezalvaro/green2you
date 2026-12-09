@@ -16,7 +16,9 @@ const requireAuth = (roles) => async (req, res, next) => {
   }
 
   try {
-    const { _id } = jwt.verify(token, process.env.JWTSECRET);
+    const { _id } = jwt.verify(token, process.env.JWTSECRET, {
+      algorithms: ["HS256"],
+    });
 
     req.user = await User.findOne({ _id }).select("_id role");
     if (!req.user) {

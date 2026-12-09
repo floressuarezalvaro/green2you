@@ -39,4 +39,12 @@ describe("Tests the API rate limiting function", () => {
       skipSuccessfulRequests: true,
     });
   });
+
+  test("counts successful requests when asked", () => {
+    setLimit(5, { countSuccessful: true });
+
+    expect(rateLimit).toHaveBeenCalledWith(
+      expect.objectContaining({ limit: 5, skipSuccessfulRequests: false })
+    );
+  });
 });

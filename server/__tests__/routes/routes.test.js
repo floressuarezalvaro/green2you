@@ -370,7 +370,21 @@ describe("Route Definitions", () => {
     let router;
 
     beforeAll(() => {
+      const setLimit = require("../../utils/setLimit");
+      setLimit.mockReturnValue((req, res, next) => next());
+
       router = require("../../routes/userRoutes");
+    });
+
+    test("Rate limits POST /forgotpassword before the controller", () => {
+      const route = router.stack.find(
+        (layer) =>
+          layer.route &&
+          layer.route.path === "/forgotpassword" &&
+          layer.route.methods.post
+      );
+
+      expect(route.route.stack).toHaveLength(2);
     });
 
     test("Exports an Express router", () => {

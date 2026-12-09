@@ -398,7 +398,8 @@ describe("User Controller", () => {
       );
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.json).toHaveBeenCalledWith({
-        message: "Password reset link sent to email",
+        message:
+          "If an account exists for that email, a password reset link has been sent.",
       });
     });
 
@@ -415,20 +416,35 @@ describe("User Controller", () => {
       });
     });
 
-    test("Returns 400 when user is not found", async () => {
+    test("Gives the same response for an unknown email without sending anything", async () => {
       req.body = {
         email: "nonexistent@example.com",
       };
 
-      User.forgotPassword.mockRejectedValue(new Error("User not found"));
+      User.forgotPassword.mockResolvedValue(null);
 
       await userController.forgotPassword(req, res);
 
       expect(User.forgotPassword).toHaveBeenCalled();
-      expect(res.status).toHaveBeenCalledWith(400);
+      expect(sendEmail).not.toHaveBeenCalled();
+      expect(res.status).toHaveBeenCalledWith(200);
       expect(res.json).toHaveBeenCalledWith({
-        error: "User not found",
+        message:
+          "If an account exists for that email, a password reset link has been sent.",
       });
+    });
+
+    test("Returns 400 when the lookup fails", async () => {
+      req.body = {
+        email: "test@example.com",
+      };
+
+      User.forgotPassword.mockRejectedValue(new Error(errorMessage));
+
+      await userController.forgotPassword(req, res);
+
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.json).toHaveBeenCalledWith({ error: errorMessage });
     });
   });
 

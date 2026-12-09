@@ -38,7 +38,7 @@ const TokenToEmail = () => {
         <ToastMessage
           duration={10000}
           text={
-            "Email was sent! Use the link sent via email to help reset your password."
+            "If an account exists for that email, a reset link is on its way. Use it to set a new password."
           }
           onClose={handleToastClose}
         />

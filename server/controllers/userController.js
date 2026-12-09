@@ -17,6 +17,9 @@ const tokenCookieOptions = {
   sameSite: isProd ? "strict" : "lax",
 };
 
+const FORGOT_PASSWORD_MESSAGE =
+  "If an account exists for that email, a password reset link has been sent.";
+
 const createToken = (_id) => {
   return jwt.sign({ _id }, process.env.JWTSECRET, { expiresIn: "1d" });
 };
@@ -132,6 +135,11 @@ const forgotPassword = async (req, res) => {
   try {
     const token = await User.forgotPassword(email);
 
+    // Same response whether or not the account exists, so this can't be used to discover emails
+    if (!token) {
+      return res.status(200).json({ message: FORGOT_PASSWORD_MESSAGE });
+    }
+
     const resetUrl = `${process.env.FRONTEND_URL}/set-password/${token}`;
     const subject = "Password Reset Request";
     const text = `Dear Customer, 
@@ -145,7 +153,7 @@ Green 2 You`;
 
     await sendEmail("Password Reset", email, subject, text, null);
 
-    res.status(200).json({ message: "Password reset link sent to email" });
+    res.status(200).json({ message: FORGOT_PASSWORD_MESSAGE });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }

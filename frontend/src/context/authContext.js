@@ -29,6 +29,9 @@ export const AuthContextProvider = ({ children }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    // Builds before cookie auth kept the session token in localStorage; remove any leftover copy
+    localStorage.removeItem("user");
+
     const checkAuth = async () => {
       try {
         const response = await fetch("/api/users/me", {

@@ -47,7 +47,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireAdminAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
       expect(mockSelect).toHaveBeenCalledWith("_id role");
       expect(req.user).toEqual(mockUser);
@@ -64,7 +66,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireAdminAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(req.user).toEqual(mockUser);
       expect(next).toHaveBeenCalled();
     });
@@ -79,7 +83,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireAdminAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith("cookie-token", "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith("cookie-token", "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(next).toHaveBeenCalled();
     });
 
@@ -131,7 +137,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireAdminAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
       expect(mockSelect).toHaveBeenCalledWith("_id role");
       expect(next).not.toHaveBeenCalled();
@@ -153,7 +161,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireAdminAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
       expect(req.user).toEqual(mockUser);
       expect(next).not.toHaveBeenCalled();
@@ -177,7 +187,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireAdminAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
       expect(req.user).toEqual(mockUser);
       expect(next).not.toHaveBeenCalled();
@@ -196,7 +208,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireAdminAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(User.findOne).not.toHaveBeenCalled();
       expect(next).not.toHaveBeenCalled();
       expect(res.status).toHaveBeenCalledWith(401);
@@ -214,7 +228,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireAdminAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(User.findOne).not.toHaveBeenCalled();
       expect(next).not.toHaveBeenCalled();
       expect(res.status).toHaveBeenCalledWith(401);
@@ -232,7 +248,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireAdminAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
       expect(next).not.toHaveBeenCalled();
       expect(res.status).toHaveBeenCalledWith(401);
@@ -257,7 +275,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireClientAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
       expect(mockSelect).toHaveBeenCalledWith("_id role");
       expect(req.user).toEqual(mockUser);
@@ -279,7 +299,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireClientAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
       expect(mockSelect).toHaveBeenCalledWith("_id role");
       expect(req.user).toEqual(mockUser);
@@ -322,7 +344,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireClientAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
       expect(mockSelect).toHaveBeenCalledWith("_id role");
       expect(next).not.toHaveBeenCalled();
@@ -344,7 +368,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireClientAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
       expect(req.user).toEqual(mockUser);
       expect(next).not.toHaveBeenCalled();
@@ -368,7 +394,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireClientAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
       expect(req.user).toEqual(mockUser);
       expect(next).not.toHaveBeenCalled();
@@ -387,7 +415,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireClientAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(User.findOne).not.toHaveBeenCalled();
       expect(next).not.toHaveBeenCalled();
       expect(res.status).toHaveBeenCalledWith(401);
@@ -405,7 +435,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireClientAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(User.findOne).not.toHaveBeenCalled();
       expect(next).not.toHaveBeenCalled();
       expect(res.status).toHaveBeenCalledWith(401);
@@ -423,7 +455,9 @@ describe("requireAdminOrClientAuth Middleware", () => {
 
       await requireClientAuth(req, res, next);
 
-      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret", {
+        algorithms: ["HS256"],
+      });
       expect(User.findOne).toHaveBeenCalledWith({ _id: validId });
       expect(next).not.toHaveBeenCalled();
       expect(res.status).toHaveBeenCalledWith(401);
