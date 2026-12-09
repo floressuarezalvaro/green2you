@@ -1,5 +1,16 @@
 # @green2you/server
 
+## 1.5.0
+
+### Minor Changes
+
+- b40ca2c: Security dependency updates and Node 24 upgrade: mongoose 9, nodemailer 10, bcrypt 6, react-router-dom 7, express 4.22, plus transitive fixes and react-scripts overrides. Engines moved from Node 22.12.0 to 24.x.
+
+### Patch Changes
+
+- d629bf4: Cleaned up unused test constants
+- 7e4a789: Updated 200 status codes to match 200 for GETs and 201 for POSTs
+
 ## 1.4.0
 
 ### Minor Changes
