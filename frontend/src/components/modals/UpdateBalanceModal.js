@@ -45,9 +45,9 @@ const UpdateBalanceModal = ({ balances }) => {
       method: "PUT",
       body: JSON.stringify(updateBalanceForm),
       headers: {
-        Authorization: `Bearer ${user.token}`,
         "Content-Type": "application/json",
       },
+      credentials: "include",
     });
 
     const json = await response.json();

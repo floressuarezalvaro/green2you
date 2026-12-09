@@ -44,13 +44,33 @@ describe("Express App", () => {
       consoleSpy.mockRestore();
     });
 
-    test("Should set CORs headers", async () => {
+    test("Should allow the local frontend with credentials outside production", async () => {
       const response = await request(app)
+        .get("/api/test")
+        .set("Origin", "http://localhost:3000");
+
+      expect(response.headers["access-control-allow-origin"]).toBe(
+        "http://localhost:3000"
+      );
+      expect(response.headers["access-control-allow-credentials"]).toBe(
+        "true"
+      );
+    });
+
+    test("Should allow only the production domain in production", async () => {
+      jest.resetModules();
+      jest.doMock("../config/environment", () => ({ isProd: true }));
+      const prodApp = require("../app");
+
+      const response = await request(prodApp)
         .get("/api/test")
         .set("Origin", "https://www.green-2-you.com");
 
       expect(response.headers["access-control-allow-origin"]).toBe(
         "https://www.green-2-you.com"
+      );
+      expect(response.headers["access-control-allow-credentials"]).toBe(
+        "true"
       );
     });
 

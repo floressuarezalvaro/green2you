@@ -24,9 +24,7 @@ const Payment = () => {
     const fetchPayments = async () => {
       try {
         const response = await fetch("/api/payments", {
-          headers: {
-            Authorization: `Bearer ${user.token}`,
-          },
+          credentials: "include",
         });
 
         if (!response.ok) {

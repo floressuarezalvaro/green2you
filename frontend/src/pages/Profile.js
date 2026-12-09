@@ -27,9 +27,7 @@ const Profile = () => {
 
       try {
         const response = await fetch(`/api/clients/${clientId}`, {
-          headers: {
-            Authorization: `Bearer ${user.token}`,
-          },
+          credentials: "include",
         });
 
         if (!response.ok) {

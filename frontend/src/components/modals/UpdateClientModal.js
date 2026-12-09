@@ -72,9 +72,9 @@ const UpdateClientModal = ({ client }) => {
       method: "PUT",
       body: JSON.stringify(updateClientForm),
       headers: {
-        Authorization: `Bearer ${user.token}`,
         "Content-Type": "application/json",
       },
+      credentials: "include",
     });
 
     const json = await response.json();

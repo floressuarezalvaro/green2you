@@ -3,6 +3,7 @@ const cors = require("cors");
 const express = require("express");
 const helmet = require("helmet");
 const mongoSanitize = require("express-mongo-sanitize");
+const cookieParser = require("cookie-parser");
 
 const { isProd } = require("./config/environment");
 const apiRoutes = require("./routes");
@@ -12,8 +13,14 @@ const app = express();
 app.set("trust proxy", isProd ? 1 : "loopback");
 app.use(helmet());
 app.use(express.json({ limit: "10kb" }));
+app.use(cookieParser());
 app.use(mongoSanitize({ replaceWith: "_" }));
-app.use(cors({ origin: "https://www.green-2-you.com" }));
+app.use(
+  cors({
+    origin: isProd ? "https://www.green-2-you.com" : "http://localhost:3000",
+    credentials: true,
+  })
+);
 
 app.use("/api", apiRoutes);
 

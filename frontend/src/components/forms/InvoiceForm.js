@@ -48,8 +48,8 @@ const InvoiceForm = () => {
         body: JSON.stringify(invoice),
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${user.token}`,
         },
+        credentials: "include",
       });
 
       const json = await response.json();

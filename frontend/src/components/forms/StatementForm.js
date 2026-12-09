@@ -37,8 +37,8 @@ const StatementForm = ({ handleChangeView }) => {
         body: JSON.stringify(statement),
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${user.token}`,
         },
+        credentials: "include",
       });
 
       const json = await response.json();

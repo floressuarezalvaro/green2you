@@ -7,11 +7,16 @@ export const useLogout = () => {
   const { dispatch: invoicesDispatch } = useInvoicesContext();
   const { dispatch: clientsDispatch } = useClientsContext();
 
-  const logout = () => {
-    // remove user from storage
-    localStorage.removeItem("user");
+  const logout = async () => {
+    try {
+      await fetch("/api/users/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
 
-    // dispatch logout action
     dispatch({ type: "LOGOUT" });
     invoicesDispatch({ type: "SET_INVOICES", payload: null });
     clientsDispatch({ type: "SET_CLIENTS", payload: null });

@@ -29,18 +29,37 @@ export const AuthContextProvider = ({ children }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem("user"));
+    const checkAuth = async () => {
+      try {
+        const response = await fetch("/api/users/me", {
+          credentials: "include",
+        });
 
-    if (user) {
-      dispatch({ type: "LOGIN", payload: user });
-    } else {
-      dispatch({ type: "LOGOUT" });
-    }
-    dispatch({ type: "SET_LOADING_COMPLETE" });
+        if (response.ok) {
+          const user = await response.json();
+          dispatch({ type: "LOGIN", payload: user });
+        } else {
+          dispatch({ type: "LOGOUT" });
+        }
+      } catch {
+        dispatch({ type: "LOGOUT" });
+      } finally {
+        dispatch({ type: "SET_LOADING_COMPLETE" });
+      }
+    };
+
+    checkAuth();
   }, []);
 
-  const logout = () => {
-    localStorage.removeItem("user");
+  const logout = async () => {
+    try {
+      await fetch("/api/users/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
     dispatch({ type: "LOGOUT" });
     navigate("/login");
   };

@@ -5,9 +5,27 @@ const Client = require("../models/clientModel");
 const User = require("../models/userModel");
 
 const { sendEmail } = require("../utils/emailHandler");
+const { isProd } = require("../config/environment");
+
+const TOKEN_COOKIE = "token";
+const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+
+// clearCookie only removes a cookie whose attributes match the ones it was set with
+const tokenCookieOptions = {
+  httpOnly: true,
+  secure: isProd,
+  sameSite: isProd ? "strict" : "lax",
+};
 
 const createToken = (_id) => {
   return jwt.sign({ _id }, process.env.JWTSECRET, { expiresIn: "1d" });
+};
+
+const setTokenCookie = (res, token) => {
+  res.cookie(TOKEN_COOKIE, token, {
+    ...tokenCookieOptions,
+    maxAge: TOKEN_TTL_MS,
+  });
 };
 
 const loginUser = async (req, res) => {
@@ -17,7 +35,9 @@ const loginUser = async (req, res) => {
     const user = await User.login(email, password);
     const token = createToken(user._id);
 
-    res.status(200).json({ email, token, role: user.role, id: user._id });
+    setTokenCookie(res, token);
+
+    res.status(200).json({ email, role: user.role, id: user._id });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
@@ -27,10 +47,10 @@ const signUpUser = async (req, res) => {
   const { email, password, role } = req.body;
 
   try {
-    const user = await User.signup(email, password, role);
-    const token = createToken(user._id);
+    // An admin creates this account; the admin's own session must not change
+    await User.signup(email, password, role);
 
-    res.status(201).json({ email, token, role });
+    res.status(201).json({ email, role });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
@@ -60,7 +80,6 @@ const signUpClient = async (req, res) => {
     );
 
     const user = await User.signupClient(email, clientId);
-    const token = createToken(user._id);
     const setPasswordToken = await User.forgotPassword(email);
 
     const resetUrl = `${process.env.FRONTEND_URL}/set-password/${setPasswordToken}`;
@@ -77,7 +96,8 @@ Green 2 You`;
 
     await sendEmail("Password Set", email, subject, text, null);
 
-    res.status(200).json({ email, token, role: user.role });
+    // Sent by an admin inviting a client: no session cookie for the client here
+    res.status(200).json({ email, role: user.role });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
@@ -94,9 +114,9 @@ const resetPassword = async (req, res) => {
     const user = await User.resetPassword(email, oldPassword, newPassword);
     const token = createToken(user._id);
 
-    res
-      .status(200)
-      .json({ email, token, message: "Password reset successful" });
+    setTokenCookie(res, token);
+
+    res.status(200).json({ email, message: "Password reset successful" });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
@@ -226,6 +246,26 @@ const updateUser = async (req, res) => {
   }
 };
 
+const getCurrentUser = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select("email role _id");
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+    res.status(200).json({ email: user.email, role: user.role, id: user._id });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ error: "Internal server error", message: error.message });
+  }
+};
+
+const logoutUser = async (req, res) => {
+  res.clearCookie(TOKEN_COOKIE, tokenCookieOptions);
+
+  res.status(200).json({ message: "Logged out successfully" });
+};
+
 module.exports = {
   loginUser,
   signUpUser,
@@ -237,4 +277,6 @@ module.exports = {
   resetPassword,
   forgotPassword,
   resetPasswordWithToken,
+  logoutUser,
+  getCurrentUser,
 };

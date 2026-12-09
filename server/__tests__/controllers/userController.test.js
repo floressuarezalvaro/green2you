@@ -29,6 +29,8 @@ describe("User Controller", () => {
     res = {
       status: jest.fn().mockReturnThis(),
       json: jest.fn().mockReturnThis(),
+      cookie: jest.fn().mockReturnThis(),
+      clearCookie: jest.fn().mockReturnThis(),
     };
   });
 
@@ -51,11 +53,16 @@ describe("User Controller", () => {
       expect(jwt.sign).toHaveBeenCalledWith({ _id: validId }, "test-secret", {
         expiresIn: "1d",
       });
+      expect(res.cookie).toHaveBeenCalledWith("token", mockToken, {
+        httpOnly: true,
+        secure: false,
+        sameSite: "lax",
+        maxAge: 24 * 60 * 60 * 1000,
+      });
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.json).toHaveBeenCalledWith({
         id: validId,
         email: "test@gmail.com",
-        token: mockToken,
         role: "client",
       });
     });
@@ -68,6 +75,7 @@ describe("User Controller", () => {
       await userController.loginUser(req, res);
 
       expect(User.login).toHaveBeenCalled();
+      expect(res.cookie).not.toHaveBeenCalled();
       expect(res.status).toBeCalledWith(400);
       expect(res.json).toBeCalledWith({ error: "Invalid Credentials" });
     });
@@ -88,7 +96,6 @@ describe("User Controller", () => {
       };
 
       User.signup.mockResolvedValue(mockUser);
-      jwt.sign.mockReturnValue(mockToken);
 
       await userController.signUpUser(req, res);
 
@@ -97,15 +104,13 @@ describe("User Controller", () => {
         "password123@",
         "client"
       );
-      expect(jwt.sign).toHaveBeenCalledWith({ _id: validId }, "test-secret", {
-        expiresIn: "1d",
-      });
+      expect(jwt.sign).not.toHaveBeenCalled();
+      expect(res.cookie).not.toHaveBeenCalled();
 
       expect(res.status).toHaveBeenCalledWith(201);
       expect(res.json).toHaveBeenCalledWith({
         email: "test@gmail.com",
         role: "client",
-        token: mockToken,
       });
     });
 
@@ -149,14 +154,12 @@ describe("User Controller", () => {
         role: "client",
       };
 
-      const mockToken = "mock-jwt-token";
       const mockPasswordToken = "mock-password-token";
 
       Client.findById.mockResolvedValue(mockClient);
       Client.findOneAndUpdate.mockResolvedValue(mockClient);
       User.signupClient.mockResolvedValue(mockUser);
       User.forgotPassword.mockResolvedValue(mockPasswordToken);
-      jwt.sign.mockReturnValue(mockToken);
       sendEmail.mockResolvedValue();
 
       await userController.signUpClient(req, res);
@@ -178,10 +181,12 @@ describe("User Controller", () => {
         expect.stringContaining("Test Client"),
         null
       );
+      // The inviting admin keeps their own session
+      expect(jwt.sign).not.toHaveBeenCalled();
+      expect(res.cookie).not.toHaveBeenCalled();
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.json).toHaveBeenCalledWith({
         email: "client@example.com",
-        token: mockToken,
         role: "client",
       });
     });
@@ -295,10 +300,14 @@ describe("User Controller", () => {
         "newpass123"
       );
 
+      expect(res.cookie).toHaveBeenCalledWith(
+        "token",
+        mockToken,
+        expect.objectContaining({ httpOnly: true })
+      );
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.json).toHaveBeenCalledWith({
         email: "test@example.com",
-        token: mockToken,
         message: "Password reset successful",
       });
     });
@@ -703,6 +712,69 @@ describe("User Controller", () => {
       expect(res.json).toHaveBeenCalledWith({
         error: "Internal server error",
         message: errorMessage,
+      });
+    });
+  });
+
+  describe("Get Current User", () => {
+    test("Returns the logged-in user from the session", async () => {
+      req.user = { _id: validId };
+      const mockUser = { _id: validId, email: "test@gmail.com", role: "admin" };
+      User.findById.mockReturnValue({
+        select: jest.fn().mockResolvedValue(mockUser),
+      });
+
+      await userController.getCurrentUser(req, res);
+
+      expect(User.findById).toHaveBeenCalledWith(validId);
+      expect(res.status).toHaveBeenCalledWith(200);
+      expect(res.json).toHaveBeenCalledWith({
+        email: "test@gmail.com",
+        role: "admin",
+        id: validId,
+      });
+    });
+
+    test("Returns 404 when the user no longer exists", async () => {
+      req.user = { _id: validId };
+      User.findById.mockReturnValue({
+        select: jest.fn().mockResolvedValue(null),
+      });
+
+      await userController.getCurrentUser(req, res);
+
+      expect(res.status).toHaveBeenCalledWith(404);
+      expect(res.json).toHaveBeenCalledWith({ error: "User not found" });
+    });
+
+    test("Returns 500 when server can't respond", async () => {
+      req.user = { _id: validId };
+      User.findById.mockReturnValue({
+        select: jest.fn().mockRejectedValue(new Error(errorMessage)),
+      });
+
+      await userController.getCurrentUser(req, res);
+
+      expect(res.status).toHaveBeenCalledWith(500);
+      expect(res.json).toHaveBeenCalledWith({
+        error: "Internal server error",
+        message: errorMessage,
+      });
+    });
+  });
+
+  describe("Log Out User", () => {
+    test("Clears the token cookie with the attributes it was set with", async () => {
+      await userController.logoutUser(req, res);
+
+      expect(res.clearCookie).toHaveBeenCalledWith("token", {
+        httpOnly: true,
+        secure: false,
+        sameSite: "lax",
+      });
+      expect(res.status).toHaveBeenCalledWith(200);
+      expect(res.json).toHaveBeenCalledWith({
+        message: "Logged out successfully",
       });
     });
   });

@@ -54,6 +54,48 @@ describe("requireAdminOrClientAuth Middleware", () => {
       expect(next).toHaveBeenCalled();
       expect(res.status).not.toHaveBeenCalled();
     });
+    test("Authenticates with the token cookie", async () => {
+      req.cookies = { token: mockToken };
+      const mockUser = { _id: validId, role: "admin" };
+      jwt.verify.mockReturnValue({ _id: validId });
+      User.findOne.mockReturnValue({
+        select: jest.fn().mockResolvedValue(mockUser),
+      });
+
+      await requireAdminAuth(req, res, next);
+
+      expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-secret");
+      expect(req.user).toEqual(mockUser);
+      expect(next).toHaveBeenCalled();
+    });
+
+    test("Prefers the token cookie over the authorization header", async () => {
+      req.cookies = { token: "cookie-token" };
+      req.headers.authorization = "Bearer header-token";
+      jwt.verify.mockReturnValue({ _id: validId });
+      User.findOne.mockReturnValue({
+        select: jest.fn().mockResolvedValue({ _id: validId, role: "admin" }),
+      });
+
+      await requireAdminAuth(req, res, next);
+
+      expect(jwt.verify).toHaveBeenCalledWith("cookie-token", "test-secret");
+      expect(next).toHaveBeenCalled();
+    });
+
+    test("Returns 401 when the authorization header is not a Bearer token", async () => {
+      req.headers.authorization = `Basic ${mockToken}`;
+
+      await requireAdminAuth(req, res, next);
+
+      expect(jwt.verify).not.toHaveBeenCalled();
+      expect(res.status).toHaveBeenCalledWith(401);
+      expect(res.json).toHaveBeenCalledWith({
+        error: "Authorization is Required",
+      });
+      expect(next).not.toHaveBeenCalled();
+    });
+
     test("Returns 401 when authorization header is missing", async () => {
       await requireAdminAuth(req, res, next);
 

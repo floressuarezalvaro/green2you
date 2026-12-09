@@ -13,11 +13,13 @@ const {
   resetPassword,
   forgotPassword,
   resetPasswordWithToken,
+  logoutUser,
 } = require("../controllers/userController");
 
 const router = express.Router();
 
 router.post("/login", loginUser);
+router.post("/logout", logoutUser);
 router.post("/forgotpassword", forgotPassword);
 router.post("/resetpassword/:token", resetPasswordWithToken);
 router.post("/resetpassword", resetPassword);

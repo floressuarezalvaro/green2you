@@ -34,8 +34,8 @@ const EmailStatementModal = ({
         body: JSON.stringify(emailDetails),
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${user.token}`,
         },
+        credentials: "include",
       });
 
       const json = await response.json();

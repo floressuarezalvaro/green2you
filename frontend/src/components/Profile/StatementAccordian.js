@@ -69,9 +69,7 @@ const StatementsList = ({ client }) => {
     const fetchStatements = async () => {
       try {
         const response = await fetch(`/api/statements/client/${client}`, {
-          headers: {
-            Authorization: `Bearer ${user.token}`,
-          },
+          credentials: "include",
         });
 
         if (!response.ok) {

@@ -25,9 +25,7 @@ const Client = () => {
     const fetchClients = async () => {
       try {
         const response = await fetch("/api/clients", {
-          headers: {
-            Authorization: `Bearer ${user.token}`,
-          },
+          credentials: "include",
         });
 
         if (!response.ok) {

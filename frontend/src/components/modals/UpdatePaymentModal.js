@@ -60,9 +60,9 @@ const UpdatePaymentModal = ({ payment }) => {
       method: "PUT",
       body: JSON.stringify(updatePaymentForm),
       headers: {
-        Authorization: `Bearer ${user.token}`,
         "Content-Type": "application/json",
       },
+      credentials: "include",
     });
 
     const json = await response.json();

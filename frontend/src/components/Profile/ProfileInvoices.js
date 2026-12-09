@@ -19,9 +19,7 @@ const ProfileInvoices = ({ client }) => {
 
       try {
         const response = await fetch(`/api/invoices/client/${client}`, {
-          headers: {
-            Authorization: `Bearer ${user.token}`,
-          },
+          credentials: "include",
         });
 
         if (!response.ok) {

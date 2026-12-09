@@ -18,9 +18,7 @@ const EmailTable = () => {
 
       try {
         const response = await fetch("/api/emails?days=60", {
-          headers: {
-            Authorization: `Bearer ${user.token}`,
-          },
+          credentials: "include",
         });
         if (!response.ok) {
           if (response.status === 401) {

@@ -20,9 +20,7 @@ const DeleteStatementModal = ({ statement }) => {
 
     const response = await fetch("/api/statements/" + statement._id, {
       method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${user.token}`,
-      },
+      credentials: "include",
     });
 
     const json = await response.json();

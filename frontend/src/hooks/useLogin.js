@@ -15,6 +15,7 @@ export const useLogin = () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
+        credentials: "include",
       });
       const json = await response.json();
 
@@ -23,10 +24,6 @@ export const useLogin = () => {
         setError(json.error);
       }
       if (response.ok) {
-        // save user to local storage
-        localStorage.setItem("user", JSON.stringify(json));
-
-        // update auth context
         dispatch({ type: "LOGIN", payload: json });
       }
 
